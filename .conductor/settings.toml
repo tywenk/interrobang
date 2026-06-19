@@ -1,0 +1,12 @@
+"$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
+
+# Files copied into every new workspace (gitignored env/local config).
+file_include_globs = ".env*\n"
+
+[scripts]
+setup = "bash .conductor/scripts/setup.sh"
+run = "bash .conductor/scripts/run.sh"
+archive = "bash .conductor/scripts/archive.sh"
+# Safe to run many workspaces at once: each gets its own $CONDUCTOR_PORT and the
+# app has no shared local DB/services (wa-sqlite lives in the browser).
+run_mode = "concurrent"
