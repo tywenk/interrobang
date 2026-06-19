@@ -10,12 +10,13 @@ import {
   MenubarShortcut,
   MenubarTrigger,
 } from '@/components/ui/menubar';
-import { useSidebar } from '@/components/ui/sidebar';
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import type { EditorCanvasHandle } from '@interrobang/editor';
 import { useNavigate } from '@tanstack/react-router';
 import type { RefObject } from 'react';
 
 import { useAppServices } from '../app-context';
+import { SHORTCUTS } from '../hooks/shortcuts';
 import { exportOTF } from '../services/export-otf';
 import { importFontFile } from '../services/import-font-file';
 import type { Tool } from '../stores/editor-store';
@@ -27,12 +28,18 @@ interface Props {
   canvasRef: RefObject<EditorCanvasHandle | null>;
 }
 
-function MacShortcut({ keys }: { keys: readonly string[] }) {
+// Key labels come from the single source of truth in hooks/shortcuts.ts so the
+// menu hints can't drift from the actual bindings.
+const SHORTCUT_KEYS = new Map(SHORTCUTS.map((s) => [s.id, s.keys] as const));
+
+function ShortcutHint({ id }: { id: string }) {
+  const keys = SHORTCUT_KEYS.get(id);
+  if (!keys) return null;
   return (
     <MenubarShortcut>
       <KbdGroup>
-        {keys.map((k) => (
-          <Kbd key={k}>{k}</Kbd>
+        {keys.map((k, i) => (
+          <Kbd key={`${k}-${i}`}>{k}</Kbd>
         ))}
       </KbdGroup>
     </MenubarShortcut>
@@ -80,6 +87,8 @@ export function EditorMenuBar({ projectId, canvasRef }: Props) {
 
   return (
     <Menubar className="rounded-none border-0 border-b h-9 bg-card px-2">
+      <SidebarTrigger className="size-7" />
+
       <MenubarMenu>
         <MenubarTrigger>File</MenubarTrigger>
         <MenubarContent>
@@ -88,11 +97,11 @@ export function EditorMenuBar({ projectId, canvasRef }: Props) {
           <MenubarSeparator />
           <MenubarItem onClick={onCloseTab} disabled={!hasProj}>
             Close tab
-            <MacShortcut keys={['⌘', '⇧', 'W']} />
+            <ShortcutHint id="close-project" />
           </MenubarItem>
           <MenubarItem onClick={onExport} disabled={!hasProj}>
             Export OTF
-            <MacShortcut keys={['⌘', 'E']} />
+            <ShortcutHint id="export-otf" />
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>
@@ -102,11 +111,11 @@ export function EditorMenuBar({ projectId, canvasRef }: Props) {
         <MenubarContent>
           <MenubarItem onClick={onUndo} disabled={!hasProj}>
             Undo
-            <MacShortcut keys={['⌘', 'Z']} />
+            <ShortcutHint id="undo" />
           </MenubarItem>
           <MenubarItem onClick={onRedo} disabled={!hasProj}>
             Redo
-            <MacShortcut keys={['⌘', '⇧', 'Z']} />
+            <ShortcutHint id="redo" />
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>
@@ -116,11 +125,14 @@ export function EditorMenuBar({ projectId, canvasRef }: Props) {
         <MenubarContent>
           <MenubarItem onClick={() => toggleSidebar()}>
             Toggle sidebar
-            <MacShortcut keys={['⌘', 'B']} />
+            <ShortcutHint id="toggle-sidebar" />
           </MenubarItem>
           <MenubarItem onClick={onFitToView} disabled={!hasProj}>
             Fit to view
-            <MacShortcut keys={['⌘', '0']} />
+            <ShortcutHint id="fit-to-view" />
+          </MenubarItem>
+          <MenubarItem onClick={() => useEditorStore.getState().openShortcutsDialog()}>
+            Keyboard shortcuts…
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>
@@ -134,15 +146,15 @@ export function EditorMenuBar({ projectId, canvasRef }: Props) {
           >
             <MenubarRadioItem value="select">
               Select
-              <MacShortcut keys={['V']} />
+              <ShortcutHint id="tool-select" />
             </MenubarRadioItem>
             <MenubarRadioItem value="pen">
               Pen
-              <MacShortcut keys={['P']} />
+              <ShortcutHint id="tool-pen" />
             </MenubarRadioItem>
             <MenubarRadioItem value="add-point">
               Add point
-              <MacShortcut keys={['A']} />
+              <ShortcutHint id="tool-add-point" />
             </MenubarRadioItem>
           </MenubarRadioGroup>
         </MenubarContent>
@@ -153,7 +165,7 @@ export function EditorMenuBar({ projectId, canvasRef }: Props) {
         <MenubarContent>
           <MenubarItem onClick={onAddGlyph} disabled={!hasProj}>
             Add glyph…
-            <MacShortcut keys={['⌘', '⇧', 'N']} />
+            <ShortcutHint id="add-glyph" />
           </MenubarItem>
         </MenubarContent>
       </MenubarMenu>

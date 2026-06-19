@@ -9,6 +9,7 @@ interface EditorState {
   selectionByGlyph: { [glyphId: string]: Selection };
   activeGlyphByProject: { [projectId: string]: string };
   addGlyphPromptProjectId: string | null;
+  shortcutsDialogOpen: boolean;
 
   setTool: (t: Tool) => void;
   setSelection: (glyphId: string, sel: Selection) => void;
@@ -16,6 +17,8 @@ interface EditorState {
   setActiveGlyph: (projectId: string, glyphId: string) => void;
   requestAddGlyph: (projectId: string) => void;
   closeAddGlyphPrompt: () => void;
+  openShortcutsDialog: () => void;
+  closeShortcutsDialog: () => void;
 }
 
 export const useEditorStore = create<EditorState>((set) => ({
@@ -23,6 +26,7 @@ export const useEditorStore = create<EditorState>((set) => ({
   selectionByGlyph: {},
   activeGlyphByProject: {},
   addGlyphPromptProjectId: null,
+  shortcutsDialogOpen: false,
 
   setTool(tool) {
     set({ tool });
@@ -47,6 +51,12 @@ export const useEditorStore = create<EditorState>((set) => ({
   },
   closeAddGlyphPrompt() {
     set({ addGlyphPromptProjectId: null });
+  },
+  openShortcutsDialog() {
+    set({ shortcutsDialogOpen: true });
+  },
+  closeShortcutsDialog() {
+    set({ shortcutsDialogOpen: false });
   },
 }));
 

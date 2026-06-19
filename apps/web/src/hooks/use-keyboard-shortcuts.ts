@@ -8,7 +8,7 @@ import { useAppServices } from '../app-context';
 import { exportOTF } from '../services/export-otf';
 import { useEditorStore } from '../stores/editor-store';
 import { useProjectStore } from '../stores/project-store';
-import { SHORTCUTS } from './shortcuts';
+import { findShortcut } from './shortcuts';
 
 interface Options {
   canvasRef: RefObject<EditorCanvasHandle | null>;
@@ -27,7 +27,7 @@ export function useEditorKeyboardShortcuts(projectId: string, { canvasRef }: Opt
       )
         return;
       const mod = e.metaKey || e.ctrlKey;
-      const hit = SHORTCUTS.find((s) => s.matches(e, mod));
+      const hit = findShortcut(e, mod);
       if (!hit) return;
       if (hit.preventDefault) e.preventDefault();
       match(hit.action)
@@ -51,6 +51,9 @@ export function useEditorKeyboardShortcuts(projectId: string, { canvasRef }: Opt
           useEditorStore.getState().requestAddGlyph(projectId);
         })
         .with({ kind: 'set-tool' }, (a) => useEditorStore.getState().setTool(a.tool))
+        // Display-only; handled by the sidebar provider. Skipped by findShortcut,
+        // so this case is unreachable — present only to keep the match exhaustive.
+        .with({ kind: 'toggle-sidebar' }, () => {})
         .exhaustive();
     }
     window.addEventListener('keydown', onKey);

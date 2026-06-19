@@ -1,5 +1,3 @@
-import { Separator } from '@/components/ui/separator';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Link, useNavigate } from '@tanstack/react-router';
 
 import { useProjectStore } from '../stores/project-store';
@@ -11,11 +9,7 @@ export function TabBar({ activeId }: { activeId: string }) {
   const nav = useNavigate();
 
   return (
-    <div className="flex items-center border-b border-border bg-card h-9">
-      <div className="flex w-[39px] shrink-0 items-center justify-center">
-        <SidebarTrigger className="size-8" />
-      </div>
-      <Separator orientation="vertical" className="mr-1" />
+    <div className="flex items-center gap-1 border-b border-border bg-card h-9 px-1">
       {order.map((id) => {
         const p = projects[id];
         if (!p) return null;
