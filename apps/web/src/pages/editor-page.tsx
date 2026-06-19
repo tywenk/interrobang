@@ -8,6 +8,7 @@ import { CoordinatesPanel } from '../components/coordinates-panel';
 import { EditorMenuBar } from '../components/editor-menu-bar';
 import { EditorShell } from '../components/editor-shell';
 import { GlyphList } from '../components/glyph-list';
+import { KeyboardShortcutsDialog } from '../components/keyboard-shortcuts-dialog';
 import { TabBar } from '../components/tab-bar';
 import { ToolSidebar } from '../components/tool-sidebar';
 import { useAutoSave } from '../hooks/use-auto-save';
@@ -59,6 +60,7 @@ export function EditorPage() {
         </div>
       </SidebarInset>
       <AddGlyphDialog />
+      <KeyboardShortcutsDialog />
     </SidebarProvider>
   );
 }
